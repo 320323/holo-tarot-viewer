@@ -1,5 +1,8 @@
 # 全息塔罗闪卡预览器 · 多卡典藏版
 
+> **✨ 在线访问地址（手机 / 电脑直接点开）：**  
+> 👉 **[https://320323.github.io/holo-tarot-viewer/](https://320323.github.io/holo-tarot-viewer/)**
+
 一个基于 **Vite + TypeScript + Pure CSS** 构建的 3D 全息塔罗闪卡展陈与把玩应用，支持桌面端与手机端真机陀螺仪体感浏览。
 
 ## 核心特性
