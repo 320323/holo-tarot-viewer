@@ -1,10 +1,9 @@
-/* Layer 2: 纯光学全息膜基础层（配合分区防过曝遮罩） */
+/* Layer 2: 纯光学全息膜基础层（配合分区防过曝遮罩；不设 will-change: background-position 避免移动端混色合成层闪烁） */
 .holo-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: var(--card-radius);
-  will-change: background-position, opacity;
 }
 
 .holo-foil {
@@ -416,7 +415,6 @@
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   opacity: calc(0.92 * var(--intensity));
-  will-change: background-position, opacity;
 }
 
 /* 牌背微弱丝绒反光与正面主题色微光（不冲淡原图深蓝星空底） */
@@ -445,5 +443,4 @@
   mix-blend-mode: soft-light;
   opacity: calc(0.72 * var(--intensity));
   z-index: 18;
-  will-change: background-position, opacity;
 }

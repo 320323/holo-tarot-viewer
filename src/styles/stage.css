@@ -279,26 +279,27 @@ body.pure-mode .pure-exit-pill:hover {
   transition: background 0.9s ease;
 }
 
-/* 悬浮动态高斯投影（随抬升高度拉远、扩散、柔化） */
+/* 悬浮动态高斯投影（纯 GPU transform/opacity，避免每帧动态改 filter: blur 导致移动端合成层闪烁） */
 .card-shadow {
   position: absolute;
-  width: var(--card-w);
-  height: var(--card-h);
-  border-radius: calc(var(--card-radius) + 6px);
+  width: calc(var(--card-w) * 1.16);
+  height: calc(var(--card-h) * 1.12);
+  border-radius: calc(var(--card-radius) + 22px);
   background: radial-gradient(
     ellipse at center,
-    rgba(0, 0, 0, 0.88) 0%,
-    rgba(3, 7, 20, 0.65) 56%,
-    rgba(0, 0, 0, 0) 100%
+    rgba(0, 0, 0, 0.86) 0%,
+    rgba(3, 7, 20, 0.62) 46%,
+    rgba(3, 7, 20, 0.22) 70%,
+    rgba(0, 0, 0, 0) 94%
   );
-  filter: blur(var(--shadow-blur));
+  filter: blur(22px);
   transform:
-    translate3d(var(--shadow-x), calc(var(--shadow-y) + var(--float-y) * 0.42), -110px)
+    translate3d(var(--shadow-x), calc(var(--shadow-y) + var(--float-y) * 0.42), 0)
     scale(var(--shadow-scale));
   pointer-events: none;
   z-index: 1;
   opacity: var(--shadow-opacity);
-  will-change: transform, filter, opacity;
+  will-change: transform, opacity;
   transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -380,6 +381,8 @@ body.pure-mode .pure-exit-pill:hover {
   inset: 0;
   border-radius: var(--card-radius);
   overflow: hidden;
+  isolation: isolate;
+  transform-style: flat;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background: #0a1024;
@@ -389,13 +392,45 @@ body.pure-mode .pure-exit-pill:hover {
   -webkit-user-drag: none;
 }
 
+/* 加大正面/背面与厚度切片的 Z 间距，避免低精度深度缓冲产生 Z-fighting 穿模闪烁 */
 .card-front {
-  transform: translateZ(0.5px);
+  transform: translateZ(2px);
 }
 
 .card-back {
-  transform: rotateY(180deg) translateZ(6.5px);
+  transform: rotateY(180deg) translateZ(8.5px);
   background: #090f24;
+}
+
+/* 移动端 GPU 16-bit 深度缓冲深度优化：拉宽切片间距 + 关闭多余动态模糊，彻底消除 3D 倾斜穿模闪烁 */
+@media (hover: none), (pointer: coarse) {
+  .card-shadow {
+    filter: none;
+  }
+
+  .levitation-halo {
+    transform:
+      translate3d(calc(var(--ry) * -0.35), calc(var(--float-y) * 0.8), 0)
+      scale(calc(0.88 + var(--levitate) * 0.22));
+  }
+
+  .slice-1,
+  .slice-2,
+  .slice-4,
+  .slice-5 {
+    display: none;
+  }
+
+  .slice-3 { transform: translateZ(-2.5px); }
+  .slice-6 { transform: translateZ(-5.5px); }
+
+  .card-front {
+    transform: translateZ(3px);
+  }
+
+  .card-back {
+    transform: rotateY(180deg) translateZ(10px);
+  }
 }
 
 .card-back-artwork {

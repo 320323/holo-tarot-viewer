@@ -35,6 +35,9 @@ export function initSparkles(dom: DomRefs): void {
 }
 
 // ==================== 响应卡片尺寸自适应 ====================
+let lastCardW = 0;
+let lastCardH = 0;
+
 export function updateCardSize(dom: DomRefs): void {
   const sceneRect = dom.cardScene.getBoundingClientRect();
   const isNarrow = window.innerWidth < 640;
@@ -56,14 +59,23 @@ export function updateCardSize(dom: DomRefs): void {
     h = w / state.cardAspect;
   }
 
-  dom.cardScene.style.setProperty("--card-w", `${Math.round(w)}px`);
-  dom.cardScene.style.setProperty("--card-h", `${Math.round(h)}px`);
+  const rw = Math.round(w);
+  const rh = Math.round(h);
+  if (rw === lastCardW && rh === lastCardH) return;
+  lastCardW = rw;
+  lastCardH = rh;
+
+  dom.cardScene.style.setProperty("--card-w", `${rw}px`);
+  dom.cardScene.style.setProperty("--card-h", `${rh}px`);
 }
 
 // ==================== 60/120fps 弹簧物理主循环（切后台自动休眠） ====================
 export function startAnimationLoop(dom: DomRefs, renderParticles: () => void): void {
   const sceneStyle = dom.cardScene.style;
   const rootStyle = dom.root.style;
+  const frontFace = dom.cardRig.querySelector<HTMLElement>(".card-front");
+  const backFace = dom.cardRig.querySelector<HTMLElement>(".card-back");
+  let lastFaceMode: "front" | "back" | "both" | null = null;
   let lastTs = 0;
   let rafId: number | null = null;
 
@@ -120,12 +132,19 @@ export function startAnimationLoop(dom: DomRefs, renderParticles: () => void): v
     // 卡片光学折射角
     const angle = 115 + (px - 0.5) * 76 + (py - 0.5) * 44;
 
-    // 悬浮阴影：随长按悬浮高度进一步拉远、扩散、柔化
+    // 悬浮阴影：随长按悬浮高度进一步拉远、扩散、柔化（纯 transform/opacity 驱动，不动态修改 blur）
     const shadowX = -ry * (1.18 + lev * 0.58);
     const shadowY = 28 + rx * (1.05 + lev * 0.45) + liftZ * 0.24 + lev * 18;
-    const shadowScale = 0.92 - flipArc * 0.1 + lev * 0.08;
-    const shadowBlur = 28 + lev * 20;
+    const shadowScale = 0.92 - flipArc * 0.1 + lev * 0.14;
     const shadowOpacity = Math.max(0.42, 0.86 - lev * 0.28);
+
+    // 非翻面过渡态彻底隐藏背面/正面，防止移动端 WebKit 透穿闪烁；翻面中段 (55°~125°) 交由精确 backface-visibility 无缝切换
+    const faceMode: "front" | "back" | "both" = flipY < 55 ? "front" : flipY > 125 ? "back" : "both";
+    if (faceMode !== lastFaceMode) {
+      lastFaceMode = faceMode;
+      if (frontFace) frontFace.style.visibility = faceMode === "back" ? "hidden" : "visible";
+      if (backFace) backFace.style.visibility = faceMode === "front" ? "hidden" : "visible";
+    }
 
     // 仅写入 .card-scene 局部作用域，避免每帧触发全文档样式重算
     sceneStyle.setProperty("--rx", `${rx.toFixed(2)}deg`);
@@ -146,7 +165,6 @@ export function startAnimationLoop(dom: DomRefs, renderParticles: () => void): v
     sceneStyle.setProperty("--shadow-x", `${shadowX.toFixed(2)}px`);
     sceneStyle.setProperty("--shadow-y", `${shadowY.toFixed(2)}px`);
     sceneStyle.setProperty("--shadow-scale", shadowScale.toFixed(3));
-    sceneStyle.setProperty("--shadow-blur", `${shadowBlur.toFixed(1)}px`);
     sceneStyle.setProperty("--shadow-opacity", shadowOpacity.toFixed(3));
 
     // 4 芒十字星闪（直接写入 transform / opacity，全程走 GPU 合成且不触发伪元素变量继承重算）
