@@ -1,0 +1,611 @@
+/* ==================== 深色摄影棚暗角与呼吸光晕 ==================== */
+.studio-bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.24) 0%,
+      rgba(9, 14, 30, 0.78) 46%,
+      #03050c 100%
+    );
+  transition: background 1.1s ease;
+  z-index: 0;
+}
+
+.ambient-halo {
+  position: fixed;
+  left: 50%;
+  top: 47%;
+  width: min(90vw, 580px);
+  height: min(90vw, 580px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.44) 0%,
+    rgba(var(--halo-accent-r), var(--halo-accent-g), var(--halo-accent-b), 0.14) 40%,
+    rgba(4, 7, 16, 0) 72%
+  );
+  filter: blur(52px);
+  animation: haloBreath 6.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  transition: background 1.1s ease, opacity 0.6s ease;
+}
+
+@keyframes haloBreath {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.94); opacity: 0.76; }
+  50%      { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+}
+
+#particleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.6s ease;
+}
+
+/* ==================== 轻量 GPU 极光幕布层（纯软渐变 + GPU transform，零实时 blur 开销） ==================== */
+.stage-aurora-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.aurora-ribbon {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation-play-state: paused;
+}
+
+.aurora-r1 {
+  top: -12%;
+  height: 58%;
+  background: radial-gradient(
+    ellipse 52% 46% at 48% 52%,
+    rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.36) 0%,
+    rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.14) 44%,
+    transparent 74%
+  );
+  animation: auroraDrift1 16s ease-in-out infinite alternate;
+}
+
+.aurora-r2 {
+  top: 6%;
+  height: 54%;
+  background: radial-gradient(
+    ellipse 48% 42% at 54% 48%,
+    rgba(var(--halo-accent-r), var(--halo-accent-g), var(--halo-accent-b), 0.28) 0%,
+    rgba(var(--halo-accent-r), var(--halo-accent-g), var(--halo-accent-b), 0.10) 46%,
+    transparent 74%
+  );
+  animation: auroraDrift2 21s ease-in-out infinite alternate;
+}
+
+.aurora-r3 {
+  top: -4%;
+  height: 46%;
+  background: radial-gradient(
+    ellipse 44% 38% at 44% 50%,
+    rgba(86, 232, 210, 0.20) 0%,
+    rgba(72, 186, 235, 0.08) 46%,
+    transparent 72%
+  );
+  animation: auroraDrift3 19s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDrift1 {
+  0%   { transform: translate3d(-6%, -2%, 0) rotate(-6deg) scaleX(1.02) scaleY(0.92); }
+  50%  { transform: translate3d(4%, 4%, 0) rotate(3deg) scaleX(1.10) scaleY(1.08); }
+  100% { transform: translate3d(8%, -3%, 0) rotate(-2deg) scaleX(0.96) scaleY(1.00); }
+}
+
+@keyframes auroraDrift2 {
+  0%   { transform: translate3d(7%, 3%, 0) rotate(5deg) scaleX(1.06) scaleY(0.95); }
+  50%  { transform: translate3d(-4%, -4%, 0) rotate(-4deg) scaleX(0.95) scaleY(1.10); }
+  100% { transform: translate3d(-8%, 2%, 0) rotate(2deg) scaleX(1.08) scaleY(0.98); }
+}
+
+@keyframes auroraDrift3 {
+  0%   { transform: translate3d(-4%, 4%, 0) rotate(4deg) scaleX(0.98) scaleY(1.04); }
+  100% { transform: translate3d(6%, -3%, 0) rotate(-5deg) scaleX(1.12) scaleY(0.92); }
+}
+
+body.stage-aurora .studio-bg {
+  background:
+    radial-gradient(
+      ellipse 85% 65% at 50% 24%,
+      rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.22) 0%,
+      rgba(6, 12, 26, 0.88) 54%,
+      #02050d 100%
+    );
+}
+
+body.stage-aurora .ambient-halo {
+  opacity: 0.48;
+}
+
+body.stage-aurora .stage-aurora-layer {
+  opacity: 1;
+}
+
+body.stage-aurora .aurora-ribbon {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.stage-aurora .aurora-ribbon {
+    animation-play-state: paused;
+  }
+}
+
+/* ==================== 主舞台与纯享模式过渡 ==================== */
+.stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.ui-footer {
+  position: relative;
+  z-index: 50;
+  width: 100%;
+  max-width: 56rem;
+  display: flex;
+  justify-content: center;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+  will-change: transform, opacity;
+}
+
+body.pure-mode .ui-footer {
+  transform: translateY(34px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.pure-mode .deck-dock-wrap {
+  transform: translateY(24px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.spread-mode .card-scene {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+body.spread-mode .deck-dock-wrap {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 纯享模式右下角极简扁平退出卡 */
+.pure-exit-pill {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(16, 20, 32, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease;
+}
+
+body.pure-mode .pure-exit-pill {
+  opacity: 0.34;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+body.pure-mode .pure-exit-pill:hover {
+  opacity: 1;
+  background: #f4f1ea;
+  color: #0d111d;
+}
+
+/* ==================== 3D 卡片舞台 ==================== */
+.card-scene {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1500px;
+  min-height: 0;
+  touch-action: none;
+  transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 长按悬浮主题色+鎏金能量光晕（位于卡片背后） */
+.levitation-halo {
+  position: absolute;
+  width: calc(var(--card-w) * 1.28);
+  height: calc(var(--card-h) * 1.18);
+  border-radius: 36px;
+  background:
+    radial-gradient(
+      ellipse at 50% 44%,
+      var(--theme-glow) 0%,
+      rgba(247, 214, 126, 0.30) 42%,
+      rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.16) 68%,
+      rgba(0, 0, 0, 0) 82%
+    );
+  filter: blur(36px);
+  transform:
+    translate3d(calc(var(--ry) * -0.35), calc(var(--float-y) * 0.8), -40px)
+    scale(calc(0.88 + var(--levitate) * 0.22));
+  opacity: calc(var(--levitate) * 0.94);
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform, opacity;
+  transition: background 0.9s ease;
+}
+
+/* 悬浮动态高斯投影（随抬升高度拉远、扩散、柔化） */
+.card-shadow {
+  position: absolute;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: calc(var(--card-radius) + 6px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(3, 7, 20, 0.65) 56%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  filter: blur(var(--shadow-blur));
+  transform:
+    translate3d(var(--shadow-x), calc(var(--shadow-y) + var(--float-y) * 0.42), -110px)
+    scale(var(--shadow-scale));
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--shadow-opacity);
+  will-change: transform, filter, opacity;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 弹簧物理驱动的 3D 倾斜体 */
+.card-rig {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-style: preserve-3d;
+  transform:
+    translate3d(0, var(--float-y), var(--lift-z))
+    scale(var(--card-scale))
+    rotateX(var(--rx))
+    rotateY(var(--ry))
+    rotateZ(var(--rz));
+  will-change: transform;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  z-index: 5;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-rig.is-levitating {
+  cursor: grabbing;
+}
+
+.card-rig:focus {
+  outline: none;
+}
+
+.card-rig:focus-visible .card-face {
+  box-shadow:
+    0 0 0 2px rgba(244, 241, 234, 0.85),
+    0 0 0 5px rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.45),
+    inset 0 0 0 1.5px rgba(255, 232, 168, 0.32);
+}
+
+/* 弹簧物理驱动的 180° 翻转体 */
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--flip-y));
+  will-change: transform;
+}
+
+/* ==================== 实体鎏金卡边厚度切片 ==================== */
+.card-edge-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  background: linear-gradient(
+    135deg,
+    #76551e 0%,
+    #e8c674 22%,
+    #9e772f 45%,
+    #ffe9a8 68%,
+    #846023 88%,
+    #d8b058 100%
+  );
+  pointer-events: none;
+  backface-visibility: visible;
+}
+
+.slice-1 { transform: translateZ(-1px); }
+.slice-2 { transform: translateZ(-2px); }
+.slice-3 { transform: translateZ(-3px); }
+.slice-4 { transform: translateZ(-4px); }
+.slice-5 { transform: translateZ(-5px); }
+.slice-6 { transform: translateZ(-6px); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #0a1024;
+  box-shadow:
+    0 0 0 1px rgba(255, 224, 145, 0.48),
+    inset 0 0 0 1.5px rgba(255, 232, 168, 0.32);
+  -webkit-user-drag: none;
+}
+
+.card-front {
+  transform: translateZ(0.5px);
+}
+
+.card-back {
+  transform: rotateY(180deg) translateZ(6.5px);
+  background: #090f24;
+}
+
+.card-back-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 金属倒角亮边 */
+.card-bevel-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  padding: 2.2px;
+  background: linear-gradient(
+    var(--angle),
+    rgba(255, 246, 205, 0.95) 0%,
+    rgba(218, 174, 88, 0.32) 28%,
+    rgba(120, 180, 255, 0.42) 52%,
+    rgba(255, 236, 170, 0.92) 78%,
+    rgba(165, 120, 44, 0.38) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 30;
+  opacity: calc(0.65 + 0.35 * var(--intensity));
+}
+
+/* ==================== 5 种卡边金属工艺材质（实体厚度切片 + 倒角亮边联动） ==================== */
+/* 冰川铂银 */
+.edge-silver .card-edge-slice {
+  background: linear-gradient(
+    135deg,
+    #52627a 0%,
+    #e2eeff 24%,
+    #889bb8 48%,
+    #ffffff 70%,
+    #63748f 88%,
+    #cad9ee 100%
+  );
+}
+
+.edge-silver .card-face {
+  box-shadow:
+    0 0 0 1px rgba(212, 232, 255, 0.52),
+    inset 0 0 0 1.5px rgba(236, 246, 255, 0.36);
+}
+
+.edge-silver .card-bevel-rim {
+  background: linear-gradient(
+    var(--angle),
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(164, 194, 235, 0.38) 30%,
+    rgba(130, 214, 255, 0.45) 54%,
+    rgba(240, 248, 255, 0.92) 78%,
+    rgba(128, 152, 188, 0.42) 100%
+  );
+}
+
+/* 玫瑰鎏金 */
+.edge-rosegold .card-edge-slice {
+  background: linear-gradient(
+    135deg,
+    #783d46 0%,
+    #f3b8ae 24%,
+    #b16a6c 48%,
+    #ffe3dc 70%,
+    #874950 88%,
+    #e7a49c 100%
+  );
+}
+
+.edge-rosegold .card-face {
+  box-shadow:
+    0 0 0 1px rgba(248, 192, 182, 0.50),
+    inset 0 0 0 1.5px rgba(255, 218, 210, 0.34);
+}
+
+.edge-rosegold .card-bevel-rim {
+  background: linear-gradient(
+    var(--angle),
+    rgba(255, 236, 230, 0.95) 0%,
+    rgba(226, 146, 138, 0.38) 30%,
+    rgba(255, 196, 178, 0.54) 54%,
+    rgba(255, 224, 216, 0.92) 78%,
+    rgba(164, 92, 96, 0.42) 100%
+  );
+}
+
+/* 幻彩镭射边 */
+.edge-holo .card-edge-slice {
+  background: linear-gradient(
+    var(--angle),
+    #ff6ec7 0%,
+    #ffe37a 22%,
+    #58f4ce 46%,
+    #6eb0ff 70%,
+    #c678ff 88%,
+    #ff7cc2 100%
+  );
+}
+
+.edge-holo .card-face {
+  box-shadow:
+    0 0 0 1px rgba(176, 232, 255, 0.54),
+    inset 0 0 0 1.5px rgba(245, 215, 255, 0.38);
+}
+
+.edge-holo .card-bevel-rim {
+  background: linear-gradient(
+    var(--angle),
+    rgba(255, 118, 198, 0.94) 0%,
+    rgba(255, 232, 128, 0.86) 24%,
+    rgba(82, 248, 206, 0.88) 48%,
+    rgba(104, 180, 255, 0.92) 72%,
+    rgba(202, 124, 255, 0.90) 100%
+  );
+}
+
+/* 黑曜暗金 */
+.edge-obsidian .card-edge-slice {
+  background: linear-gradient(
+    135deg,
+    #111520 0%,
+    #353028 28%,
+    #b68e42 48%,
+    #1e2332 68%,
+    #7f6027 86%,
+    #151926 100%
+  );
+}
+
+.edge-obsidian .card-face {
+  box-shadow:
+    0 0 0 1px rgba(212, 172, 92, 0.36),
+    inset 0 0 0 1.5px rgba(48, 56, 78, 0.65);
+}
+
+.edge-obsidian .card-bevel-rim {
+  background: linear-gradient(
+    var(--angle),
+    rgba(235, 198, 116, 0.85) 0%,
+    rgba(28, 34, 48, 0.65) 34%,
+    rgba(56, 64, 86, 0.55) 56%,
+    rgba(218, 176, 88, 0.78) 80%,
+    rgba(18, 22, 34, 0.72) 100%
+  );
+}
+
+/* Layer 1: 100% 无损高清原图（禁止原生拖拽） */
+.card-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Layer 1B: 导入动画过渡新图图层（包裹新图及其专属全息层，沿斜线同步显影，彻底消除切图后光效突变） */
+.card-next-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: none;
+  isolation: isolate;
+  pointer-events: none;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.card-artwork-next {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 像素粒子斜线过渡画布 */
+.pixel-sweep-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 22;
+  pointer-events: none;
+  display: none;
+  border-radius: var(--card-radius);
+}

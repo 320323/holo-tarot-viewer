@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040710" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>全息塔罗闪卡预览器 · 多卡典藏版</title>
+</head>
+<body class="stage-cosmos">
+  <!-- 深色摄影棚背景 & 呼吸光晕 & 轻量极光幕布 & 视差星尘粒子 -->
+  <div class="studio-bg"></div>
+  <div class="ambient-halo" id="ambientHalo"></div>
+  <div class="stage-aurora-layer" aria-hidden="true">
+    <div class="aurora-ribbon aurora-r1"></div>
+    <div class="aurora-ribbon aurora-r2"></div>
+    <div class="aurora-ribbon aurora-r3"></div>
+  </div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- 外部文件拖拽换图遮罩（仅在拖入外部文件时显示） -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-dialog">
+      <div class="drop-icon-wrap">
+        <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+      </div>
+      <p class="drop-title">松开导入塔罗牌</p>
+    </div>
+  </div>
+
+  <!-- 卡片重命名极简玻璃态弹窗 -->
+  <div class="rename-modal" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle" aria-hidden="true">
+    <div class="rename-dialog">
+      <div class="rename-title" id="renameModalTitle">重命名塔罗牌</div>
+      <input type="text" id="renameInput" class="rename-input" maxlength="40" placeholder="输入卡片名称，如 XVII · 星星" autocomplete="off" />
+      <div class="rename-actions">
+        <button type="button" id="btnRenameCancel" class="rename-btn">取消</button>
+        <button type="button" id="btnRenameConfirm" class="rename-btn primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顶部极简 Toast 提示 -->
+  <div class="toast" id="toast">星斑</div>
+
+  <!-- 纯享模式右下角极简退出浮标 -->
+  <button class="pure-exit-pill" id="btnPureExit" title="退出纯享 (Esc / Space)">
+    <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+    </svg>
+    <span>退出</span>
+  </button>
+
+  <!-- 主界面（已移除顶部栏，全面突出塔罗牌本体） -->
+  <main class="stage">
+    <!-- 中央 3D 卡片舞台 -->
+    <section class="card-scene" id="cardScene">
+      <div class="card-shadow"></div>
+      <div class="levitation-halo"></div>
+
+      <div class="card-rig mode-cosmos edge-gold" id="cardRig" draggable="false" tabindex="0" aria-label="全息塔罗闪卡，轻点或按 F 翻面，长按或拖拽悬浮把玩">
+        <div class="card-flipper" id="cardFlipper">
+          <!-- 实体鎏金卡边厚度切片 -->
+          <div class="card-edge-slice slice-1"></div>
+          <div class="card-edge-slice slice-2"></div>
+          <div class="card-edge-slice slice-3"></div>
+          <div class="card-edge-slice slice-4"></div>
+          <div class="card-edge-slice slice-5"></div>
+          <div class="card-edge-slice slice-6"></div>
+
+          <!-- ==================== 卡片正面：100% 无损高清原图 + 纯光学全息镀膜 ==================== -->
+          <div class="card-face card-front" draggable="false">
+            <img id="cardImage" class="card-artwork" alt="全息塔罗闪卡" draggable="false" />
+            <div class="holo-layer holo-foil"></div>
+            <div class="holo-layer holo-gold-foil"></div>
+
+            <!-- 切卡/导入过渡层：新图与其专属全息遮罩同步沿粒子斜线显影 -->
+            <div class="card-next-layer" id="cardNextLayer" draggable="false">
+              <img id="cardImageNext" class="card-artwork-next" alt="" draggable="false" />
+              <div class="holo-layer holo-foil holo-foil-next"></div>
+              <div class="holo-layer holo-gold-foil holo-gold-foil-next"></div>
+            </div>
+
+            <canvas id="pixelSweepCanvas" class="pixel-sweep-canvas"></canvas>
+            <div class="holo-layer holo-glare"></div>
+            <div class="reveal-sweep" id="revealSweep"></div>
+            <div class="sparkles-layer" id="sparklesLayer"></div>
+            <div class="card-bevel-rim"></div>
+          </div>
+
+          <!-- ==================== 卡片背面：典藏深蓝星空鎏金星盘牌背 + 独立烫金扫光 ==================== -->
+          <div class="card-face card-back" draggable="false">
+            <img id="cardBackImage" class="card-back-artwork" alt="塔罗牌背" draggable="false" />
+            <div class="back-gold-foil"></div>
+            <div class="back-holo"></div>
+            <div class="card-bevel-rim"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D 扇形牌阵与盲抽展陈舞台 -->
+    <section class="spread-overlay" id="spreadOverlay" aria-label="塔罗扇形牌阵" aria-hidden="true">
+      <div class="spread-toolbar">
+        <div class="spread-segmented" role="group" aria-label="牌阵模式">
+          <button type="button" id="btnSpreadReveal" class="spread-seg-btn active">正面展陈</button>
+          <button type="button" id="btnSpreadBlind" class="spread-seg-btn">背面盲抽</button>
+        </div>
+        <button type="button" id="btnSpreadShuffle" class="flat-card-btn" title="重新洗牌">
+          <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>洗牌</span>
+        </button>
+        <button type="button" id="btnSpreadClose" class="flat-card-btn" title="返回单卡 (Esc)">
+          <span>返回</span>
+        </button>
+      </div>
+
+      <div class="spread-fan" id="spreadFan"></div>
+      <div class="spread-caption" id="spreadCaption">悬停预览 · 点击选牌精赏</div>
+    </section>
+
+    <!-- 多卡迷你卡册悬浮条（扁平小卡） -->
+    <div class="deck-dock-wrap" id="deckDockWrap">
+      <div class="mini-card-dock" id="miniCardDock" role="listbox" aria-label="塔罗牌卡册">
+        <!-- 缩略图与快捷 + 按钮由脚本动态渲染 -->
+      </div>
+    </div>
+
+    <!-- 底部单排扁平小卡片控制台 -->
+    <footer class="ui-footer">
+      <div class="control-dock" id="controlDock">
+
+        <!-- 弹出式「调光」扁平小卡片 -->
+        <div class="tune-popover" id="tunePopover" role="dialog" aria-label="光效调参">
+          <div class="tune-block">
+            <div class="tune-slider-head">
+              <span>光效强度</span>
+              <span id="intensityValue" class="tune-slider-val">75%</span>
+            </div>
+            <input type="range" id="intensitySlider" class="holo-slider" min="0" max="100" value="75" />
+          </div>
+
+          <div class="tune-edge-row">
+            <span>卡边材质</span>
+            <div class="edge-swatches" role="group" aria-label="卡边材质">
+              <button type="button" class="edge-swatch swatch-gold active" data-edge="gold" title="香槟鎏金" aria-pressed="true"></button>
+              <button type="button" class="edge-swatch swatch-silver" data-edge="silver" title="冰川铂银" aria-pressed="false"></button>
+              <button type="button" class="edge-swatch swatch-rosegold" data-edge="rosegold" title="玫瑰鎏金" aria-pressed="false"></button>
+              <button type="button" class="edge-swatch swatch-holo" data-edge="holo" title="幻彩镭射" aria-pressed="false"></button>
+              <button type="button" class="edge-swatch swatch-obsidian" data-edge="obsidian" title="黑曜暗金" aria-pressed="false"></button>
+            </div>
+          </div>
+
+          <div class="tune-stage-row">
+            <div class="tune-row-label">舞台氛围</div>
+            <div class="stage-pills" role="group" aria-label="舞台氛围">
+              <button type="button" class="stage-pill active" data-stage="cosmos" title="原版深空星尘">深空</button>
+              <button type="button" class="stage-pill" data-stage="aurora" title="极夜流动丝绸极光">极光</button>
+            </div>
+          </div>
+
+          <button type="button" id="btnZoned" class="tune-row-btn active" aria-pressed="true">
+            <span>分区护白</span>
+            <span class="flat-switch" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" id="btnAutoFloat" class="tune-row-btn active" aria-pressed="true">
+            <span>自动悬浮</span>
+            <span class="flat-switch" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" id="btnGyro" class="tune-row-btn" aria-pressed="false">
+            <span>陀螺仪体感</span>
+            <span class="flat-switch" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" id="btnGyroCalibrate" class="tune-gyro-calibrate hidden" title="将当前手机持握姿势设为水平零点">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.121-5.121l-2.121 2.121m-6 6l-2.121 2.121m0-10.242l2.121 2.121m6 6l2.121 2.121M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>校准当前持握角度</span>
+          </button>
+
+          <button type="button" id="btnSound" class="tune-row-btn" aria-pressed="false">
+            <span>质感音效</span>
+            <span class="flat-switch" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" id="btnPerCardPreset" class="tune-row-btn active" aria-pressed="true">
+            <span>单卡记光效</span>
+            <span class="flat-switch" aria-hidden="true"></span>
+          </button>
+
+          <div class="tune-divider"></div>
+
+          <div class="tune-card-row">
+            <button type="button" id="btnRenameCurrent" class="tune-rename-btn" title="重命名当前塔罗牌">
+              <span id="currentCardNameLabel" class="tune-card-name">XVII · THE STAR</span>
+              <svg class="icon-sm tune-edit-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+              </svg>
+            </button>
+            <button type="button" id="btnDeleteCurrent" class="tune-delete-btn" title="从卡册移除当前塔罗牌（二次点击确认）">
+              <svg class="icon-sm tune-del-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+              <span class="tune-del-confirm-label">确认删</span>
+            </button>
+          </div>
+
+          <div class="tune-btn-grid">
+            <button type="button" id="btnExportBackup" class="tune-mini-btn" title="将卡册打包导出为 JSON 备份">
+              <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>导出备份</span>
+            </button>
+            <button type="button" id="btnImportBackup" class="tune-mini-btn" title="从 JSON 备份恢复卡册">
+              <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              <span>恢复备份</span>
+            </button>
+            <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <!-- 弹出式「晒卡导出」扁平小卡片 -->
+        <div class="share-popover" id="sharePopover" role="dialog" aria-label="晒卡导出">
+          <button type="button" id="btnExportPoster" class="share-action-btn">
+            <span class="share-action-main">高清展卡海报</span>
+            <span class="share-action-sub">PNG · 1080×1440</span>
+          </button>
+
+          <button type="button" id="btnExportSwayVideo" class="share-action-btn">
+            <span class="share-action-main">优雅摇晃短片</span>
+            <span class="share-action-sub">4秒无缝循环</span>
+          </button>
+
+          <button type="button" id="btnExportFlipVideo" class="share-action-btn">
+            <span class="share-action-main">正反翻面短片</span>
+            <span class="share-action-sub">5秒正背全览</span>
+          </button>
+
+          <div class="share-progress-wrap hidden" id="shareProgressWrap">
+            <div class="share-progress-head">
+              <span id="shareProgressText">正在渲染 0%</span>
+              <button type="button" id="btnCancelExport" class="share-cancel-btn">取消</button>
+            </div>
+            <div class="share-progress-track">
+              <div class="share-progress-bar" id="shareProgressBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. 全息模式扁平分段小卡 -->
+        <div class="segmented-modes" id="modeTabs" role="group" aria-label="全息底纹">
+          <div class="mode-slider-indicator" id="modeIndicator"></div>
+          <button type="button" class="mode-tab active" data-mode="cosmos">星斑</button>
+          <button type="button" class="mode-tab" data-mode="prism">棱镜</button>
+          <button type="button" class="mode-tab" data-mode="aurora">极光</button>
+          <button type="button" class="mode-tab" data-mode="gold">鎏金</button>
+          <button type="button" class="mode-tab" data-mode="stardust">星沙</button>
+          <button type="button" class="mode-tab" data-mode="laser">镭射</button>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <!-- 2. 核心交互扁平小卡片 -->
+        <div class="dock-actions">
+          <button type="button" id="btnToggleDeck" class="flat-card-btn active" title="卡册">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+            </svg>
+            <span>卡册</span>
+            <span id="deckCountLabel" class="flat-badge">1</span>
+          </button>
+
+          <button type="button" id="btnSpread" class="flat-card-btn" title="扇形牌阵 / 盲抽 (G)">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 4.5h5a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 018 18V6a1.5 1.5 0 011.5-1.5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.2 7.2l2.8-.7M4.6 17.4l3.4.6M18.8 7.2L16 6.5M19.4 17.4l-3.4.6M3.8 8.6l1.7 8.4a1.2 1.2 0 001.4.9M20.2 8.6l-1.7 8.4a1.2 1.2 0 01-1.4.9" />
+            </svg>
+            <span>牌阵</span>
+          </button>
+
+          <button type="button" id="btnFlip" class="flat-card-btn" title="翻面">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>翻面</span>
+          </button>
+
+          <button type="button" id="btnTune" class="flat-card-btn" title="调光" aria-expanded="false" aria-controls="tunePopover">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+            </svg>
+            <span>调光</span>
+          </button>
+
+          <button type="button" id="btnUpload" class="flat-card-btn" title="导入图片">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span>导入</span>
+          </button>
+          <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
+
+          <button type="button" id="btnShare" class="flat-card-btn" title="晒卡导出（海报 / 短片）" aria-expanded="false" aria-controls="sharePopover">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+            </svg>
+            <span>晒卡</span>
+          </button>
+
+          <button type="button" id="btnPure" class="flat-card-btn" title="纯享 (Space)">
+            <svg class="icon-sm" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+            <span>纯享</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+/* ==================== 全局氛围与主题色令牌（低频更新） ==================== */
+:root {
+  /* 氛围主色调（自动从原图提取，供背景与舞台共用） */
+  --halo-r: 46;
+  --halo-g: 102;
+  --halo-b: 215;
+  --halo-accent-r: 236;
+  --halo-accent-g: 196;
+  --halo-accent-b: 112;
+
+  /* 通用自适应牌背与主题动态变量（HSL 直方图实时提取） */
+  --theme-h: 222;
+  --theme-s: 68%;
+  --back-bg-top: hsl(222, 52%, 17%);
+  --back-bg-mid: hsl(222, 56%, 10%);
+  --back-bg-bottom: hsl(222, 62%, 5%);
+  --theme-glow: hsla(212, 88%, 64%, 0.42);
+  --theme-accent: hsl(212, 88%, 68%);
+  --theme-accent-2: hsl(244, 78%, 74%);
+
+  /* 主题极光动态流光色阶（随当前卡面实时提取） */
+  --aurora-c1: hsla(212, 92%, 66%, 0.72);
+  --aurora-c2: hsla(238, 86%, 68%, 0.66);
+  --aurora-c3: hsla(188, 84%, 62%, 0.62);
+  --aurora-pearl: hsla(220, 48%, 92%, 0.78);
+}
+
+/* ==================== 卡片舞台局部光学与物理变量（高频每帧更新，避免触发整页样式重算） ==================== */
+.card-scene {
+  --mx: 50%;
+  --my: 50%;
+  --px: 0.5;
+  --py: 0.5;
+
+  --angle: 128deg;
+  --intensity: 0.75;
+
+  /* 弹簧物理实时驱动的 3D 变换参数 */
+  --rx: 0deg;
+  --ry: 0deg;
+  --rz: 0deg;
+  --flip-y: 0deg;
+  --lift-z: 0px;
+  --card-scale: 1;
+  --float-y: 0px;
+
+  /* 动态悬浮阴影参数 */
+  --shadow-x: 0px;
+  --shadow-y: 28px;
+  --shadow-scale: 0.92;
+  --shadow-blur: 28px;
+  --shadow-opacity: 0.86;
+
+  /* 长按悬浮能量光晕强度 (0 ~ 1) */
+  --levitate: 0;
+
+  /* 碎钻棱镜与细闪星沙程序化纹理（由 JS 启动时栅格化预解码） */
+  --prism-shards: none;
+  --prism-flare: none;
+  --stardust-grain: none;
+  --stardust-mask: none;
+
+  /* 卡片尺寸（2:3 经典塔罗比例，动态自适应） */
+  --card-w: 310px;
+  --card-h: 465px;
+  --card-radius: 17px;
+
+  /* 离屏 Canvas 生成的分区防过曝遮罩与牌背独立烫金遮罩 */
+  --holo-mask: none;
+  --gold-mask: none;
+  --holo-mask-next: none;
+  --gold-mask-next: none;
+  --back-gold-mask: none;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #040710;
+  color: #f4f1ea;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  line-height: 1.5;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button, input {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+.hidden {
+  display: none;
+}
+
+.icon-sm {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+body.is-levitating {
+  cursor: grabbing !important;
+}

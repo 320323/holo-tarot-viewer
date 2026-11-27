@@ -1,0 +1,1404 @@
+/* ==================== 多卡迷你卡册（极简扁平小卡） ==================== */
+.deck-dock-wrap {
+  width: 100%;
+  max-width: 56rem;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.32s ease;
+  max-height: 86px;
+  overflow: visible;
+}
+
+.deck-dock-wrap.collapsed {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  pointer-events: none;
+}
+
+.mini-card-dock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 640px);
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(15, 19, 30, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mini-card-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 57px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  background: #0b1120;
+  opacity: 0.72;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.deck-thumb:hover {
+  transform: translateY(-2px);
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.deck-thumb.active {
+  opacity: 1;
+  border-color: #f4f1ea;
+  transform: translateY(-2px);
+}
+
+.deck-thumb.dragging {
+  opacity: 0.36;
+  transform: scale(0.92);
+}
+
+.deck-thumb.drag-over-before {
+  box-shadow: -3px 0 0 0 #f7e2a8;
+}
+
+.deck-thumb.drag-over-after {
+  box-shadow: 3px 0 0 0 #f7e2a8;
+}
+
+.deck-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.deck-thumb-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: none;
+  background: rgba(10, 14, 24, 0.88);
+  color: #f4f1ea;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, transform 0.16s ease, background 0.16s ease;
+  cursor: pointer;
+  z-index: 4;
+  padding: 0;
+}
+
+.deck-thumb:hover .deck-thumb-del,
+.deck-thumb:focus-within .deck-thumb-del {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.deck-thumb-del:hover {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.deck-add-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 57px;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(244, 241, 234, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.deck-add-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(244, 241, 234, 0.6);
+  color: #f4f1ea;
+  transform: translateY(-2px);
+}
+
+/* ==================== 底部单排扁平小卡片控制台 ==================== */
+.control-dock {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 19, 30, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.50);
+}
+
+.dock-divider {
+  display: none;
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.10);
+  margin: 0 2px;
+}
+
+@media (min-width: 640px) {
+  .dock-divider {
+    display: block;
+  }
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* 光效模式扁平分段卡 */
+.segmented-modes {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.mode-slider-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 8px;
+  background: #f4f1ea;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1.08, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1.08, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mode-tab {
+  position: relative;
+  z-index: 1;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.72);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+}
+
+.mode-tab:hover {
+  color: #f4f1ea;
+}
+
+.mode-tab.active {
+  color: #0d111d;
+}
+
+/* 功能扁平小卡片按钮 */
+.flat-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(244, 241, 234, 0.84);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+}
+
+.flat-card-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.flat-card-btn:active {
+  transform: scale(0.95);
+}
+
+.flat-card-btn.active {
+  background: #f4f1ea;
+  border-color: #f4f1ea;
+  color: #0d111d;
+}
+
+.flat-card-btn.active:hover {
+  background: #ffffff;
+  color: #0d111d;
+}
+
+.flat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f1ea;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.flat-card-btn.active .flat-badge {
+  background: rgba(13, 17, 29, 0.14);
+  color: #0d111d;
+}
+
+/* ==================== 弹出式「调光」扁平小卡片 ==================== */
+.tune-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 6px;
+  width: 256px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(15, 19, 30, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 40;
+}
+
+.tune-popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.tune-block {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.tune-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.tune-slider-val {
+  font-variant-numeric: tabular-nums;
+  color: #f4f1ea;
+}
+
+/* 卡边材质色珠选择器 */
+.tune-edge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.edge-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.edge-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.edge-swatch:hover {
+  transform: scale(1.16);
+}
+
+.edge-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(244, 241, 234, 0.42);
+  transform: scale(1.12);
+}
+
+.swatch-gold {
+  background: linear-gradient(135deg, #fff0ba 0%, #d4a448 52%, #7d591e 100%);
+}
+
+.swatch-silver {
+  background: linear-gradient(135deg, #ffffff 0%, #b8cbe4 52%, #5e718c 100%);
+}
+
+.swatch-rosegold {
+  background: linear-gradient(135deg, #ffe2da 0%, #df9a90 52%, #87474e 100%);
+}
+
+.swatch-holo {
+  background: linear-gradient(135deg, #ff70c4 0%, #ffe678 34%, #5ef4ce 66%, #88a4ff 100%);
+}
+
+.swatch-obsidian {
+  background: linear-gradient(135deg, #d6af5e 0%, #262c3d 42%, #0e121c 100%);
+}
+
+/* 摄影棚氛围舞台四段选择器 */
+.tune-stage-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.tune-row-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.stage-pills {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.stage-pill {
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(226, 232, 240, 0.76);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.stage-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.stage-pill.active {
+  background: #f4f1ea;
+  border-color: #f4f1ea;
+  color: #0d111d;
+}
+
+.tune-row-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(244, 241, 234, 0.88);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.tune-row-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+.tune-gyro-calibrate {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  background: rgba(244, 241, 234, 0.08);
+  color: #f4f1ea;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.tune-gyro-calibrate:hover {
+  background: rgba(244, 241, 234, 0.16);
+  border-color: rgba(244, 241, 234, 0.34);
+}
+
+.tune-gyro-calibrate:active {
+  transform: scale(0.97);
+}
+
+.tune-gyro-calibrate.hidden {
+  display: none;
+}
+
+.tune-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 1px 2px;
+}
+
+.tune-card-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.tune-rename-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(244, 241, 234, 0.88);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.tune-rename-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+.tune-delete-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(244, 241, 234, 0.72);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.tune-delete-btn:hover:not(:disabled) {
+  background: rgba(225, 29, 72, 0.22);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.tune-delete-btn.armed {
+  background: #e11d48;
+  border-color: #fb7185;
+  color: #ffffff;
+  padding: 0 10px;
+}
+
+.tune-delete-btn.armed:hover:not(:disabled) {
+  background: #be123c;
+  color: #ffffff;
+}
+
+.tune-delete-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tune-delete-btn:disabled {
+  opacity: 0.30;
+  cursor: not-allowed;
+}
+
+.tune-del-confirm-label {
+  display: none;
+}
+
+.tune-delete-btn.armed .tune-del-icon {
+  display: none;
+}
+
+.tune-delete-btn.armed .tune-del-confirm-label {
+  display: inline;
+}
+
+.tune-card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+}
+
+.tune-edit-icon {
+  opacity: 0.65;
+}
+
+.tune-rename-btn:hover .tune-edit-icon {
+  opacity: 1;
+}
+
+.tune-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tune-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(244, 241, 234, 0.86);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.tune-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.tune-mini-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==================== 弹出式「晒卡导出」扁平小卡片 ==================== */
+.share-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 6px;
+  width: 232px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(15, 19, 30, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 42;
+}
+
+.share-popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.share-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.048);
+  color: rgba(244, 241, 234, 0.90);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.share-action-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.share-action-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.share-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.share-action-main {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.share-action-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.share-progress-wrap {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.share-progress-wrap.hidden {
+  display: none;
+}
+
+.share-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(244, 241, 234, 0.90);
+  font-variant-numeric: tabular-nums;
+}
+
+.share-cancel-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.10);
+  color: #f4f1ea;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.share-cancel-btn:hover {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+.share-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.share-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: #f4f1ea;
+  transition: width 0.12s linear;
+}
+
+/* 扁平开关指示器 */
+.flat-switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.22s ease;
+  flex-shrink: 0;
+}
+
+.flat-switch::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(244, 241, 234, 0.72);
+  transition: transform 0.22s cubic-bezier(0.22, 1.12, 0.36, 1), background 0.22s ease;
+}
+
+.tune-row-btn.active .flat-switch {
+  background: #f4f1ea;
+}
+
+.tune-row-btn.active .flat-switch::after {
+  transform: translateX(15px);
+  background: #0d111d;
+}
+
+/* 极简扁下滑块（无外发光） */
+input[type="range"].holo-slider {
+  --slider-pct: 75%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f4f1ea 0%,
+    #f4f1ea var(--slider-pct),
+    rgba(255, 255, 255, 0.16) var(--slider-pct),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].holo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f4f1ea;
+  border: 2px solid #0d111d;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+input[type="range"].holo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+input[type="range"].holo-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #0d111d;
+  border-radius: 50%;
+  background: #f4f1ea;
+  cursor: pointer;
+}
+
+/* ==================== 外部文件拖拽遮罩与极简 Toast ==================== */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 8, 16, 0.86);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.drop-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drop-dialog {
+  width: 82vw;
+  max-width: 24rem;
+  padding: 2.5rem 2rem;
+  border-radius: 1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  background: rgba(16, 20, 32, 0.95);
+  text-align: center;
+}
+
+.drop-icon-wrap {
+  margin: 0 auto 0.875rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4f1ea;
+}
+
+.drop-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4f1ea;
+  letter-spacing: 0.05em;
+}
+
+.toast {
+  position: fixed;
+  top: calc(22px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(15, 19, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f4f1ea;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 95;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== 卡片重命名玻璃态弹窗 ==================== */
+.rename-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 16, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.rename-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rename-dialog {
+  width: min(86vw, 310px);
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(15, 19, 30, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: translateY(8px) scale(0.96);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rename-modal.open .rename-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.rename-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f4f1ea;
+}
+
+.rename-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.rename-input:focus {
+  border-color: #f4f1ea;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.rename-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rename-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(244, 241, 234, 0.86);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.rename-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.rename-btn.primary {
+  background: #f4f1ea;
+  border-color: #f4f1ea;
+  color: #0d111d;
+}
+
+.rename-btn.primary:hover {
+  background: #ffffff;
+}
+
+.rename-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==================== 3D 扇形牌阵与盲抽舞台 ==================== */
+.spread-overlay {
+  position: fixed;
+  inset: 0 0 76px 0;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition:
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spread-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.spread-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 13px;
+  background: rgba(15, 19, 30, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  z-index: 6;
+}
+
+.spread-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  gap: 2px;
+}
+
+.spread-seg-btn {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.spread-seg-btn:hover {
+  color: #ffffff;
+}
+
+.spread-seg-btn.active {
+  background: #f4f1ea;
+  color: #0d111d;
+}
+
+.spread-fan {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.spread-card {
+  position: absolute;
+  width: clamp(136px, 20vh, 212px);
+  aspect-ratio: 2 / 3;
+  border-radius: 13px;
+  cursor: pointer;
+  transform-origin: center 125%;
+  transform:
+    translate3d(var(--fan-x, 0px), var(--fan-y, 0px), var(--fan-z, 0px))
+    rotate(var(--fan-rot, 0deg))
+    scale(var(--fan-scale, 1));
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.08, 0.36, 1),
+    filter 0.28s ease,
+    opacity 0.3s ease;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.spread-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #0a1024;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 226, 148, 0.42),
+    inset 0 0 0 1.2px rgba(255, 236, 178, 0.24);
+  transition: box-shadow 0.24s ease;
+}
+
+.spread-card.hovered .spread-card-inner,
+.spread-card.is-current .spread-card-inner {
+  box-shadow:
+    0 28px 54px rgba(0, 0, 0, 0.72),
+    0 0 0 1.8px rgba(255, 236, 178, 0.90),
+    0 0 28px rgba(var(--halo-r), var(--halo-g), var(--halo-b), 0.36);
+}
+
+.spread-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.spread-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    122deg,
+    transparent 18%,
+    rgba(255, 240, 195, 0.14) 38%,
+    rgba(255, 255, 255, 0.44) 50%,
+    rgba(130, 210, 255, 0.18) 64%,
+    transparent 82%
+  );
+  background-size: 240% 240%;
+  background-position: 10% 10%;
+  mix-blend-mode: color-dodge;
+  opacity: 0.22;
+  transition: opacity 0.28s ease, background-position 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spread-card.hovered .spread-card-sheen {
+  opacity: 0.74;
+  background-position: 86% 86%;
+}
+
+.spread-card.shuffling {
+  transform: translate3d(0px, 14px, 0px) rotate(0deg) scale(0.92) !important;
+  opacity: 0.85;
+}
+
+.spread-caption {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: rgba(15, 19, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(244, 241, 234, 0.88);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  white-space: nowrap;
+  max-width: 86vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== 移动端竖屏与触控把玩深度适配 ==================== */
+@media (max-width: 639px) {
+  .stage {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .deck-dock-wrap {
+    margin-bottom: 8px;
+    max-height: 70px;
+  }
+
+  .mini-card-dock {
+    max-width: min(96vw, 420px);
+    padding: 5px 6px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .deck-thumb,
+  .deck-add-btn {
+    width: 34px;
+    height: 51px;
+    border-radius: 7px;
+  }
+
+  .control-dock {
+    width: min(100%, 420px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .segmented-modes {
+    display: flex;
+    width: 100%;
+    padding: 3px;
+  }
+
+  .mode-tab {
+    flex: 1 1 0;
+    padding: 6px 2px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .dock-actions {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .flat-card-btn {
+    position: relative;
+    flex-direction: column;
+    height: 44px;
+    padding: 4px 2px;
+    gap: 2px;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+    border-radius: 9px;
+  }
+
+  .flat-card-btn .icon-sm {
+    width: 15px;
+    height: 15px;
+  }
+
+  #btnToggleDeck .flat-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 5px;
+    font-size: 9.5px;
+  }
+
+  .tune-popover,
+  .share-popover {
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 10px);
+    width: min(92vw, 316px);
+    max-height: calc(100dvh - 150px);
+    transform-origin: bottom center;
+    transform: translateX(-50%) translateY(8px) scale(0.96);
+  }
+
+  .tune-popover.open,
+  .share-popover.open {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .spread-overlay {
+    inset: 0 0 calc(116px + env(safe-area-inset-bottom, 0px)) 0;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 10px 10px;
+  }
+
+  .spread-toolbar {
+    max-width: 96vw;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+
+  .spread-toolbar .flat-card-btn {
+    flex-direction: row;
+    height: 30px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 11.5px;
+  }
+
+  .spread-seg-btn {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  .spread-fan {
+    touch-action: none;
+  }
+
+  .spread-card {
+    width: clamp(108px, 28vw, 165px);
+    border-radius: 11px;
+  }
+
+  .spread-card-inner {
+    border-radius: 11px;
+  }
+
+  .spread-caption {
+    font-size: 11.5px;
+    padding: 5px 12px;
+  }
+
+  .toast {
+    max-width: 88vw;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  /* 触控端隐藏缩略图上极小的 ×，彻底杜绝手指点选/滑动卡册时误删，改由「调光」面板内二次确认删除 */
+  .deck-thumb-del {
+    display: none !important;
+  }
+
+  .edge-swatch {
+    width: 22px;
+    height: 22px;
+  }
+
+  input[type="range"].holo-slider::-webkit-slider-thumb {
+    width: 19px;
+    height: 19px;
+  }
+
+  input[type="range"].holo-slider::-moz-range-thumb {
+    width: 19px;
+    height: 19px;
+  }
+
+  body.pure-mode .pure-exit-pill {
+    opacity: 0.62;
+  }
+}
