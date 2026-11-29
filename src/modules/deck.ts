@@ -111,9 +111,11 @@ function ensureAddButton(dom: DomRefs): HTMLButtonElement {
   btn.className = "deck-add-btn";
   btn.title = "导入新塔罗牌（支持多选）";
   btn.innerHTML = `
-    <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-    </svg>
+    <span class="icon-box" aria-hidden="true">
+      <svg class="icon-md" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </span>
   `;
   btn.addEventListener("click", () => dom.fileInput.click());
   addBtnEl = btn;

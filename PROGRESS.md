@@ -53,4 +53,5 @@
   - 新增「移动端把玩与陀螺仪体感」（`src/modules/gyroscope.ts` + 响应式触控交互）：基于无万向节死锁的四元数相对姿态算法（解决真机竖直握持 `beta≈90°` 时欧拉角符号突变闪烁），支持 iOS 权限弹窗、横竖屏轴向自动映射、持握零点自适应与一键重校、单帧突变限速防抖；同步修复移动端 16-bit 深度缓冲 Z-fighting 与 `mix-blend-mode` 合成层闪烁（`isolation: isolate`、加大正背与切片 Z 间距、静态投影与非翻面隐藏对侧卡面），新增手机左右划切卡、微震动、扇形牌阵触摸拖移与防误删二次确认
   - 新增「轻量实体质感音效」（`src/modules/sound.ts`）：纯 Web Audio API 代码合成零音频体积（默认关闭，可在「调光」开启并持久化），覆盖翻面卡纸空气掠过声、切卡纸张滑过泛音、牌阵洗牌叠合声、盲抽揭示星光三音琶音与切模式微触音
   - 新增「GitHub Pages 自动部署」（`.github/workflows/deploy.yml`、`public/favicon.svg`、`public/.nojekyll`、`README.md`）：推送 `main` 分支自动构建并发布免费 HTTPS 站点，真机手机扫码即可直接开启陀螺仪体感与 IndexedDB 持久卡册
+  - 按 `clean-frontend-design` 规范精修全站 UI（`tokens.css`、`stage.css`、`ui.css`、`index.html`、`deck.ts`、`spread.ts`）：全面消除「调光 / 晒卡 / 底部栏」内的盒中套盒与多余分割线，统一暗色中性色系统（`#0F0F10` / `#18181B` / `#F4F4F5` / `#A1A1AA`）、`Geist` 字体栈与 `600/500/400` 字重层级、严格 `4px` 间距栅格与 1.5 倍留白、统一 `1.5px` 描边图标容器，并补齐所有交互控件的 `hover` / `active` / `focus-visible` 状态
 - 🔜 后续待选：便携单文件 HTML 打包（`vite-plugin-singlefile`）

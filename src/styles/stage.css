@@ -161,7 +161,7 @@ body.stage-aurora .aurora-ribbon {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 .ui-footer {
@@ -202,42 +202,54 @@ body.spread-mode .deck-dock-wrap {
   pointer-events: none;
 }
 
-/* 纯享模式右下角极简扁平退出卡 */
+/* 纯享模式右下角极简退出浮标（严格 4px 栅格 + 完整交互态） */
 .pure-exit-pill {
   position: fixed;
-  right: calc(20px + env(safe-area-inset-right, 0px));
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px 0 12px;
   border-radius: 10px;
-  background: rgba(16, 20, 32, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   cursor: pointer;
   opacity: 0;
-  transform: translateY(10px) scale(0.96);
+  transform: translateY(8px) scale(0.96);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease;
+  transition: opacity 0.28s ease, transform 0.28s ease, background 0.18s ease, color 0.18s ease;
 }
 
 body.pure-mode .pure-exit-pill {
-  opacity: 0.34;
+  opacity: 0.42;
   transform: translateY(0) scale(1);
   pointer-events: auto;
 }
 
-body.pure-mode .pure-exit-pill:hover {
+body.pure-mode .pure-exit-pill:hover,
+body.pure-mode .pure-exit-pill:focus-visible {
   opacity: 1;
-  background: #f4f1ea;
-  color: #0d111d;
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-accent-ink);
+}
+
+body.pure-mode .pure-exit-pill:active {
+  transform: scale(0.96);
+}
+
+.pure-exit-pill:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
 }
 
 /* ==================== 3D 卡片舞台 ==================== */

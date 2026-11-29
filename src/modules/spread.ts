@@ -55,36 +55,22 @@ function fisherYatesShuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function isCoarsePointer(): boolean {
-  try {
-    return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-  } catch {
-    return false;
-  }
-}
-
 function updateCaption(dom: DomRefs): void {
-  const coarse = isCoarsePointer();
   if (spreadState.hoveredIdx >= 0 && spreadState.hoveredIdx < spreadState.cards.length) {
     const card = spreadState.cards[spreadState.hoveredIdx];
-    if (spreadState.mode === "blind") {
-      dom.spreadCaption.textContent = `命运之牌 #${spreadState.hoveredIdx + 1} · ${coarse ? "轻点抽取并揭示" : "点击抽取并揭示"}`;
-    } else {
-      dom.spreadCaption.textContent = `${card.name || "塔罗闪卡"} · ${coarse ? "轻点精赏" : "点击精赏"}`;
-    }
+    dom.spreadCaption.textContent =
+      spreadState.mode === "blind"
+        ? `命运之牌 #${spreadState.hoveredIdx + 1}`
+        : card.name || "塔罗闪卡";
     return;
   }
 
   if (spreadState.cards.length <= 1) {
-    dom.spreadCaption.textContent = "导入更多塔罗牌可体验完整扇形牌阵";
+    dom.spreadCaption.textContent = "1 张典藏塔罗";
   } else if (spreadState.mode === "blind") {
-    dom.spreadCaption.textContent = coarse
-      ? `已洗牌 ${spreadState.cards.length} 张 · 滑动感应，轻点盲抽`
-      : `已洗牌 ${spreadState.cards.length} 张 · 悬停感应，点击盲抽一张`;
+    dom.spreadCaption.textContent = `背面盲抽 · ${spreadState.cards.length} 张`;
   } else {
-    dom.spreadCaption.textContent = coarse
-      ? `共 ${spreadState.cards.length} 张典藏塔罗 · 滑动展开，轻点选牌`
-      : `共 ${spreadState.cards.length} 张典藏塔罗 · 悬停展开，点击选牌`;
+    dom.spreadCaption.textContent = `${spreadState.cards.length} 张典藏塔罗`;
   }
 }
 

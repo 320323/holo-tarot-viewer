@@ -23,6 +23,22 @@
   --aurora-c2: hsla(238, 86%, 68%, 0.66);
   --aurora-c3: hsla(188, 84%, 62%, 0.62);
   --aurora-pearl: hsla(220, 48%, 92%, 0.78);
+
+  /* Clean Frontend Design 暗色中性色系统（90% 中性黑白灰 + 10% 单一强调色） */
+  --ui-bg: #0f0f10;
+  --ui-surface: rgba(24, 24, 27, 0.88);
+  --ui-surface-solid: #18181b;
+  --ui-surface-hover: rgba(255, 255, 255, 0.08);
+  --ui-surface-active: rgba(255, 255, 255, 0.12);
+  --ui-border: rgba(255, 255, 255, 0.09);
+  --ui-border-strong: rgba(255, 255, 255, 0.18);
+  --ui-text: #f4f4f5;
+  --ui-text-muted: #a1a1aa;
+  --ui-accent: #f4f4f5;
+  --ui-accent-ink: #0f0f10;
+  --ui-danger: #e11d48;
+  --ui-focus-ring: rgba(244, 244, 245, 0.72);
+  --ui-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
 
 /* ==================== 卡片舞台局部光学与物理变量（高频每帧更新，避免触发整页样式重算） ==================== */
@@ -86,11 +102,14 @@ html, body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background-color: #040710;
-  color: #f4f1ea;
-  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 700;
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: "Geist", "PingFang SC", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -111,21 +130,31 @@ svg {
   display: none;
 }
 
+/* 统一图标容器：固定尺寸透明容器 + 统一 1.5px 描边 */
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 .icon-sm {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
 .icon-md {
-  width: 1rem;
-  height: 1rem;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
 .icon-lg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 
